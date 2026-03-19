@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eurasia Conquest</title>
+  <style>
+    :root {
+      --bg: #071521;
+      --panel: #10273a;
+      --panel2: #0b1c2b;
+      --gold: #f2c14e;
+      --gold-dark: #c7911f;
+      --owned: #d6a728;
+      --unowned: #183a66;
+      --water: #1d63a3;
+      --water-dark: #124a7b;
+      --border: #f3f4f6;
+      --danger: #c23b22;
+      --success: #2f9e44;
+      --text: #f7f1df;
+      --muted: #b8c3cc;
+      --shadow: #00000066;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #0b1c2b, #071521);
+      color: var(--text);
+      font-family: "Trebuchet MS", "Verdana", sans-serif;
+      image-rendering: pixelated;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #game {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      height: 100vh;
+      gap: 12px;
+      padding: 12px;
+      background:
+        linear-gradient(transparent 97%, rgba(255,255,255,0.03) 100%),
+        linear-gradient(90deg, transparent 97%, rgba(255,255,255,0.03) 100%);
+      background-size: 12px 12px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      border: 4px solid #304b63;
+      box-shadow: 0 8px 0 #08131d, 0 0 0 2px #6d8aa3 inset;
+      border-radius: 10px;
+    }
+
+    #leftCol {
+      display: grid;
+      grid-template-rows: 280px 1fr 220px;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    #mathBox {
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pixel-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #5a4309;
+      margin: 0 0 12px 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    #questionText {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin: 18px 0;
+      min-height: 52px;
+      color: #fff1c1;
+      text-shadow: 3px 3px 0 #4d3400;
+    }
+
+    #answerForm {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    input, button, select {
+      font: inherit;
+      border: none;
+      outline: none;
+    }
+
+    #answerInput {
+      flex: 1;
+      padding: 12px;
+      background: #f7f1df;
+      color: #111;
+      border: 3px solid #b9a781;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      padding: 12px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 900;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+      transition: transform 0.06s ease;
+    }
+
+    .btn:active { transform: translateY(2px); }
+    .btn-gold { background: var(--gold); color: #211300; }
+    .btn-blue { background: #2d72b8; color: white; }
+    .btn-red { background: #b63a24; color: white; }
+    .btn-green { background: var(--success); color: white; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.06);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .value {
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin-top: 4px;
+      color: #fff0bd;
+    }
+
+    #eventBox {
+      padding: 16px;
+      overflow: auto;
+    }
+
+    #eventTitle {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #ffe8a3;
+    }
+
+    #eventBody {
+      color: #edf2f7;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+
+    #eventActions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #profileBox {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    #avatar {
+      width: 120px;
+      height: 120px;
+      border: 4px solid #c59f42;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #4f85b9, #1d3557);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #avatar::before {
+      content: "";
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      background: #f2c48d;
+      left: 28px;
+      top: 24px;
+      border-radius: 40% 40% 44% 44%;
+      box-shadow: 0 36px 0 10px #6d1f18;
+    }
+
+    #avatar::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 6px;
+      width: 88px;
+      height: 34px;
+      background: #81848b;
+      border-radius: 8px 8px 0 0;
+      box-shadow: inset 0 -8px 0 #4a4d53;
+    }
+
+    #profileText h3 {
+      margin: 0 0 8px 0;
+      color: var(--gold);
+      font-size: 1.2rem;
+      text-transform: uppercase;
+    }
+
+    #profileText p {
+      margin: 5px 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    #mapPanel {
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      padding: 12px;
+      background:
+        linear-gradient(180deg, rgba(29,99,163,0.25), rgba(10,25,40,0.2)),
+        linear-gradient(180deg, var(--water), var(--water-dark));
+    }
+
+    #hud {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      z-index: 5;
+      align-items: center;
+    }
+
+    #hud .panelStrip {
+      background: rgba(5,13,20,0.8);
+      border: 3px solid #58738a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 0 #08131d;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    #regionInfo {
+      justify-content: flex-start !important;
+      gap: 10px;
+      flex-direction: column;
+      align-items: flex-start !important;
+    }
+
+    #mapWrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      max-height: calc(100vh - 40px);
+    }
+
+    .region {
+      stroke: var(--border);
+      stroke-width: 3;
+      cursor: pointer;
+      transition: filter 0.12s ease, transform 0.12s ease;
+    }
+
+    .region.unowned { fill: var(--unowned); }
+    .region.owned { fill: var(--owned); }
+    .region.adjacent { filter: brightness(1.25); }
+    .region.attackable { animation: pulse 1s infinite; }
+    .region:hover { filter: brightness(1.18); }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.72; }
+      100% { opacity: 1; }
+    }
+
+    .small {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .challenge-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #173654;
+      color: white;
+      border: 2px solid #5f84a8;
+    }
+
+    .sequence-box {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    .seq-tile {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      border: 3px solid rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      background: #12304b;
+      cursor: pointer;
+    }
+
+    .seq-tile.active { outline: 4px solid #ffe08a; }
+
+    .meter-wrap {
+      background: #0a1620;
+      border-radius: 999px;
+      padding: 6px;
+      border: 2px solid #40627f;
+      margin: 18px 0;
+    }
+
+    .meter {
+      position: relative;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #234b73, #1e6fb0);
+      overflow: hidden;
+    }
+
+    .meter-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 42%;
+      width: 16%;
+      background: rgba(242,193,78,0.9);
+    }
+
+    .meter-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      background: #fff;
+      box-shadow: 0 0 10px #fff;
+    }
+
+    .reaction-area {
+      position: relative;
+      height: 220px;
+      border: 3px solid #5b7690;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .target {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #f2c14e 35%, #bb7a11 36%, #6b3500 100%);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+
+    .overlay.show { display: flex; }
+
+    .modal {
+      width: min(760px, 100%);
+      max-height: 92vh;
+      overflow: auto;
+      padding: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.85rem;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .flash {
+      animation: flashAnim 0.35s ease;
+    }
+
+    @keyframes flashAnim {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 1100px) {
+      #game {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      #leftCol {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+      }
+
+      body { overflow: auto; }
+      #mapPanel { min-height: 700px; }
+      #hud { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="leftCol">
+      <section id="mathBox" class="panel">
+        <h2 class="pixel-title">War Academy</h2>
+        <div class="sub">Solve fast math to gain XP. Questions refresh every 10 seconds.</div>
+        <div id="questionText">Loading...</div>
+        <form id="answerForm">
+          <input id="answerInput" type="number" inputmode="numeric" autocomplete="off" placeholder="Type answer" />
+          <button class="btn btn-gold" type="submit">Submit</button>
+        </form>
+        <div class="stats">
+          <div class="stat"><div class="label">Timer</div><div class="value" id="timerValue">10s</div></div>
+          <div class="stat"><div class="label">XP</div><div class="value" id="xpValue">0</div></div>
+          <div class="stat"><div class="label">Owned Regions</div><div class="value" id="ownedValue">1</div></div>
+          <div class="stat"><div class="label">Difficulty Mix</div><div class="value" id="mixValue">60/40</div></div>
+        </div>
+      </section>
+
+      <section id="eventBox" class="panel">
+        <div id="eventTitle">Campaign Orders</div>
+        <div id="eventBody">You begin in the Caucasus. Earn 100 XP to attack an adjacent region. If your land is attacked, spend 50 XP to defend by solving 3 math questions in a row.</div>
+        <div id="eventActions"></div>
+      </section>
+
+      <section id="profileBox" class="panel">
+        <div id="avatar"></div>
+        <div id="profileText">
+          <h3>Armenian General</h3>
+          <p>You are the player and commander of the campaign.</p>
+          <p>Attack cost: <strong>100 XP</strong></p>
+          <p>Defense cost: <strong>50 XP</strong></p>
+          <p>Victory: conquer all Eurasia.</p>
+        </div>
+      </section>
+    </div>
+
+    <section id="mapPanel" class="panel">
+      <div id="mapWrap">
+        <svg viewBox="0 0 1200 760" aria-label="Stylized Eurasia map">
+          <defs>
+            <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000" flood-opacity="0.35"/></filter>
+          </defs>
+          <rect x="0" y="0" width="1200" height="760" fill="transparent"></rect>
+
+          <g id="regionGroup" filter="url(#shadow)">
+            <polygon id="Western Europe" class="region unowned" points="115,225 245,190 300,230 290,330 205,360 125,325 90,270" />
+            <polygon id="Central Europe" class="region unowned" points="285,185 430,170 490,220 470,330 360,355 285,325 295,240" />
+            <polygon id="Eastern Europe" class="region unowned" points="470,180 615,170 690,220 668,340 525,350 468,320 490,245" />
+            <polygon id="Russia" class="region unowned" points="615,120 980,105 1085,175 1060,290 928,325 770,330 675,295 695,220" />
+            <polygon id="Siberia" class="region unowned" points="760,285 1090,285 1145,360 1100,475 935,500 770,475 720,390" />
+            <polygon id="Caucasus" class="region owned" points="505,358 595,353 628,400 585,450 500,446 470,398" />
+            <polygon id="Anatolia" class="region unowned" points="365,365 505,350 470,448 340,460 280,410" />
+            <polygon id="Mesopotamia" class="region unowned" points="500,445 600,445 650,530 585,595 465,560 455,500" />
+            <polygon id="The Gulf" class="region unowned" points="605,525 690,522 725,598 668,665 590,628" />
+            <polygon id="Central Asia" class="region unowned" points="635,340 835,325 895,388 860,520 720,520 646,450" />
+            <polygon id="South Asia" class="region unowned" points="730,520 885,510 940,640 825,708 705,665 675,590" />
+            <polygon id="East Asia" class="region unowned" points="890,360 1075,338 1142,440 1095,610 960,625 885,520" />
+            <polygon id="Southeast Asia" class="region unowned" points="930,610 1035,600 1090,715 1000,748 915,700" />
+          </g>
+
+          <g font-size="18" font-weight="700" fill="#eaf2ff" text-anchor="middle" pointer-events="none">
+            <text x="190" y="280">Western Europe</text>
+            <text x="380" y="265">Central Europe</text>
+            <text x="570" y="265">Eastern Europe</text>
+            <text x="860" y="215">Russia</text>
+            <text x="930" y="405">Siberia</text>
+            <text x="545" y="405">Caucasus</text>
+            <text x="390" y="418">Anatolia</text>
+            <text x="545" y="525">Mesopotamia</text>
+            <text x="650" y="595">The Gulf</text>
+            <text x="770" y="430">Central Asia</text>
+            <text x="810" y="610">South Asia</text>
+            <text x="1010" y="500">East Asia</text>
+            <text x="1000" y="680">Southeast Asia</text>
+          </g>
+        </svg>
+      </div>
+
+      <div id="hud">
+        <div class="panelStrip" id="regionInfo">
+          <div><strong>Selected Region:</strong> <span id="selectedRegionName">None</span></div>
+          <div class="small" id="selectedRegionStatus">Click a region to inspect it.</div>
+        </div>
+        <div class="panelStrip">XP: <span id="hudXP" style="margin-left:8px;color:#ffe8a3;">0</span></div>
+        <button id="attackBtn" class="btn btn-red">Attack (100 XP)</button>
+        <button id="defendBtn" class="btn btn-blue">Defend (50 XP)</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div class="modal panel">
+      <div id="modalTitle" class="pixel-title">Challenge</div>
+      <div id="modalBody"></div>
+      <div id="modalActions" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const regions = {
+      "Caucasus": ["Anatolia", "Mesopotamia", "Central Asia", "Eastern Europe", "Russia"],
+      "Anatolia": ["Caucasus", "Mesopotamia", "Eastern Europe", "Central Europe"],
+      "Mesopotamia": ["Anatolia", "Caucasus", "The Gulf", "Central Asia", "South Asia"],
+      "The Gulf": ["Mesopotamia", "South Asia"],
+      "Central Asia": ["Caucasus", "Mesopotamia", "South Asia", "East Asia", "Russia", "Siberia"],
+      "South Asia": ["Mesopotamia", "The Gulf", "Central Asia", "Southeast Asia", "East Asia"],
+      "Southeast Asia": ["South Asia", "East Asia"],
+      "East Asia": ["Central Asia", "South Asia", "Southeast Asia", "Siberia", "Russia"],
+      "Siberia": ["Russia", "Central Asia", "East Asia"],
+      "Russia": ["Caucasus", "Central Asia", "East Asia", "Siberia", "Eastern Europe"],
+      "Eastern Europe": ["Western Europe", "Central Europe", "Caucasus", "Anatolia", "Russia"],
+      "Central Europe": ["Western Europe", "Eastern Europe", "Anatolia"],
+      "Western Europe": ["Central Europe", "Eastern Europe"]
+    };
+
+    const triviaByRegion = {
+      "Caucasus": [
+        { q: "Which mountain range defines much of the Caucasus?", options: ["Alps", "Caucasus Mountains", "Urals", "Himalayas"], a: 1 },
+        { q: "Which sea lies west of the Caucasus?", options: ["Black Sea", "Arabian Sea", "South China Sea", "North Sea"], a: 0 },
+        { q: "Armenia is part of which broader area?", options: ["Baltics", "Caucasus", "Scandinavia", "Benelux"], a: 1 }
+      ],
+      "Anatolia": [
+        { q: "Anatolia is most associated with which modern country?", options: ["Iran", "Turkey", "Egypt", "Georgia"], a: 1 },
+        { q: "Anatolia lies between Europe and which continent?", options: ["Africa", "Asia", "Australia", "South America"], a: 1 },
+        { q: "Which city spans Europe and Asia near Anatolia?", options: ["Athens", "Istanbul", "Tbilisi", "Baghdad"], a: 1 }
+      ],
+      "Mesopotamia": [
+        { q: "Mesopotamia is historically between which two rivers?", options: ["Nile and Congo", "Tigris and Euphrates", "Danube and Rhine", "Ganges and Indus"], a: 1 },
+        { q: "Mesopotamia is often called the cradle of what?", options: ["Navigation", "Civilization", "Aviation", "Capitalism"], a: 1 },
+        { q: "Most of ancient Mesopotamia lies in modern...", options: ["Iraq", "Spain", "China", "Mongolia"], a: 0 }
+      ],
+      "The Gulf": [
+        { q: "The Gulf refers mainly to which body of water?", options: ["Persian Gulf", "Gulf of Mexico", "Bay of Bengal", "Red Sea"], a: 0 },
+        { q: "The Gulf region is strongly known for...", options: ["Timber exports", "Oil and gas", "Volcano chains", "Snow sports"], a: 1 },
+        { q: "Which peninsula projects into the Gulf?", options: ["Arabian Peninsula", "Iberian Peninsula", "Korean Peninsula", "Yucatán Peninsula"], a: 0 }
+      ],
+      "Central Asia": [
+        { q: "Which of these is in Central Asia?", options: ["Kazakhstan", "Portugal", "Nepal", "Japan"], a: 0 },
+        { q: "The Silk Road heavily crossed...", options: ["Central Asia", "Scandinavia", "Iceland", "Ireland"], a: 0 },
+        { q: "Central Asia is largely...", options: ["Island chains", "Steppe and inland landmass", "Rainforest coast", "Arctic tundra only"], a: 1 }
+      ],
+      "South Asia": [
+        { q: "Which country dominates South Asia by size and population?", options: ["India", "Laos", "Kazakhstan", "Japan"], a: 0 },
+        { q: "Which mountain range borders South Asia to the north?", options: ["Andes", "Himalayas", "Urals", "Pyrenees"], a: 1 },
+        { q: "Which ocean borders South Asia?", options: ["Indian Ocean", "Arctic Ocean", "Southern Ocean", "Atlantic Ocean"], a: 0 }
+      ],
+      "Southeast Asia": [
+        { q: "Southeast Asia includes many...", options: ["Landlocked microstates only", "Archipelagos and peninsulas", "Frozen deserts only", "No coastlines"], a: 1 },
+        { q: "Which country is in Southeast Asia?", options: ["Thailand", "Poland", "Armenia", "Chile"], a: 0 },
+        { q: "A major feature of Southeast Asia is...", options: ["Dense maritime trade routes", "Only tundra", "No monsoons", "Polar night"], a: 0 }
+      ],
+      "East Asia": [
+        { q: "Which country is in East Asia?", options: ["China", "Iraq", "Greece", "Norway"], a: 0 },
+        { q: "Which peninsula is part of East Asia?", options: ["Korean Peninsula", "Arabian Peninsula", "Iberian Peninsula", "Balkan Peninsula"], a: 0 },
+        { q: "The Pacific borders much of...", options: ["East Asia", "Central Europe", "The Gulf", "Caucasus"], a: 0 }
+      ],
+      "Siberia": [
+        { q: "Siberia is part of...", options: ["Russia", "Brazil", "India", "Egypt"], a: 0 },
+        { q: "Siberia is famous for its...", options: ["Tropical reefs", "Vast cold expanse", "Mediterranean climate", "Tiny land area"], a: 1 },
+        { q: "The Trans-Siberian Railway crosses...", options: ["Siberia", "Iberia", "Antarctica", "Patagonia"], a: 0 }
+      ],
+      "Russia": [
+        { q: "Russia stretches across Europe and...", options: ["Africa", "Asia", "Australia", "South America"], a: 1 },
+        { q: "Russia is known for spanning how many time zones?", options: ["Many", "One", "Two", "None"], a: 0 },
+        { q: "Russia borders which region in this game?", options: ["Western Europe only", "Siberia", "The Gulf only", "None"], a: 1 }
+      ],
+      "Eastern Europe": [
+        { q: "Eastern Europe lies east of...", options: ["Central/Western Europe", "East Asia", "The Gulf", "South Asia"], a: 0 },
+        { q: "Which sea is near parts of Eastern Europe?", options: ["Black Sea", "Coral Sea", "Caribbean Sea", "Bering Sea only"], a: 0 },
+        { q: "Eastern Europe connects Europe to the...", options: ["Caucasus and Russia", "Sahara", "Amazon", "Pacific islands"], a: 0 }
+      ],
+      "Central Europe": [
+        { q: "Central Europe lies between Western and...", options: ["Eastern Europe", "South Asia", "East Asia", "The Gulf"], a: 0 },
+        { q: "Which of these fits Central Europe best?", options: ["Land bridge region", "Island-only zone", "Desert belt", "Polar archipelago"], a: 0 },
+        { q: "Central Europe often serves as a...", options: ["Connector region", "Remote oceanic zone", "Rainforest basin", "Tropical archipelago"], a: 0 }
+      ],
+      "Western Europe": [
+        { q: "Western Europe borders the Atlantic on its...", options: ["West", "East", "North only", "South only"], a: 0 },
+        { q: "Which of these is in Western Europe?", options: ["France", "Thailand", "Iraq", "Kazakhstan"], a: 0 },
+        { q: "Western Europe is adjacent in this game to...", options: ["Central Europe", "South Asia", "The Gulf", "East Asia"], a: 0 }
+      ]
+    };
+
+    const state = {
+      xp: 0,
+      owned: new Set(["Caucasus"]),
+      selectedRegion: null,
+      activeMath: null,
+      questionTimeLeft: 10,
+      mathInterval: null,
+      enemyAttackTimeout: null,
+      lockWorld: false,
+      underAttackRegion: null,
+      challengeCleanup: null,
+      attackInProgress: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const overlay = $("overlay");
+    const modalTitle = $("modalTitle");
+    const modalBody = $("modalBody");
+    const modalActions = $("modalActions");
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function choice(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setEvent(title, body, actions = []) {
+      $("eventTitle").textContent = title;
+      $("eventBody").textContent = body;
+      const wrap = $("eventActions");
+      wrap.innerHTML = "";
+      actions.forEach(action => {
+        const btn = document.createElement("button");
+        btn.className = `btn ${action.className || "btn-gold"}`;
+        btn.textContent = action.label;
+        btn.onclick = action.onClick;
+        wrap.appendChild(btn);
+      });
+    }
+
+    function updateHUD() {
+      $("xpValue").textContent = state.xp;
+      $("hudXP").textContent = state.xp;
+      $("ownedValue").textContent = state.owned.size;
+      renderMapState();
+      updateSelectedRegionInfo();
+    }
+
+    function generateEasyQuestion() {
+      const a = rand(1, 9);
+      const b = rand(10, 99);
+      const op = Math.random() < 0.5 ? "+" : "-";
+      return {
+        text: `${a} ${op} ${b}`,
+        answer: op === "+" ? a + b : a - b,
+        xp: 10,
+        difficulty: "Easy"
+      };
+    }
+
+    function generateHardQuestion() {
+      const a = rand(1, 9);
+      const b = rand(10, 99);
+      return {
+        text: `${a} × ${b}`,
+        answer: a * b,
+        xp: 15,
+        difficulty: "Hard"
+      };
+    }
+
+    function generateMathQuestion() {
+      return Math.random() < 0.6 ? generateEasyQuestion() : generateHardQuestion();
+    }
+
+    function nextMathQuestion() {
+      state.activeMath = generateMathQuestion();
+      state.questionTimeLeft = 10;
+      $("questionText").textContent = state.activeMath.text;
+      $("timerValue").textContent = `${state.questionTimeLeft}s`;
+      $("answerInput").value = "";
+    }
+
+    function startMathLoop() {
+      nextMathQuestion();
+      if (state.mathInterval) clearInterval(state.mathInterval);
+      state.mathInterval = setInterval(() => {
+        state.questionTimeLeft--;
+        if (state.questionTimeLeft <= 0) {
+          nextMathQuestion();
+        } else {
+          $("timerValue").textContent = `${state.questionTimeLeft}s`;
+        }
+      }, 1000);
+    }
+
+    $("answerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!state.activeMath) return;
+      const val = Number($("answerInput").value);
+      if (val === state.activeMath.answer) {
+        state.xp += state.activeMath.xp;
+        $("mathBox").classList.remove("flash");
+        void $("mathBox").offsetWidth;
+        $("mathBox").classList.add("flash");
+        setEvent("XP Gained", `Correct. You gained ${state.activeMath.xp} XP from a ${state.activeMath.difficulty.toLowerCase()} question.`);
+        updateHUD();
+        nextMathQuestion();
+      } else {
+        $("answerInput").value = "";
+      }
+    });
+
+    function getAttackableRegions() {
+      const result = new Set();
+      state.owned.forEach(region => {
+        regions[region].forEach(neighbor => {
+          if (!state.owned.has(neighbor)) result.add(neighbor);
+        });
+      });
+      return [...result];
+    }
+
+    function regionStatus(region) {
+      if (state.owned.has(region)) return "Owned by you";
+      if (getAttackableRegions().includes(region)) return "Adjacent and attackable";
+      return "Not adjacent";
+    }
+
+    function updateSelectedRegionInfo() {
+      const r = state.selectedRegion;
+      $("selectedRegionName").textContent = r || "None";
+      if (!r) {
+        $("selectedRegionStatus").textContent = "Click a region to inspect it.";
+        return;
+      }
+      const neighbors = regions[r].join(", ");
+      $("selectedRegionStatus").textContent = `${regionStatus(r)}. Neighbors: ${neighbors}`;
+    }
+
+    function renderMapState() {
+      const attackable = new Set(getAttackableRegions());
+      Object.keys(regions).forEach(region => {
+        const el = document.getElementById(region);
+        el.classList.remove("owned", "unowned", "adjacent", "attackable");
+        el.classList.add(state.owned.has(region) ? "owned" : "unowned");
+        if (attackable.has(region)) {
+          el.classList.add("adjacent", "attackable");
+        }
+      });
+    }
+
+    function closeModal() {
+      overlay.classList.remove("show");
+      modalBody.innerHTML = "";
+      modalActions.innerHTML = "";
+      modalTitle.textContent = "Challenge";
+      if (state.challengeCleanup) {
+        state.challengeCleanup();
+        state.challengeCleanup = null;
+      }
+    }
+
+    function openModal(title, bodyHtml = "") {
+      overlay.classList.add("show");
+      modalTitle.textContent = title;
+      modalBody.innerHTML = bodyHtml;
+      modalActions.innerHTML = "";
+    }
+
+    function addModalButton(label, className, onClick) {
+      const btn = document.createElement("button");
+      btn.className = `btn ${className}`;
+      btn.textContent = label;
+      btn.onclick = onClick;
+      modalActions.appendChild(btn);
+    }
+
+    function attemptAttack() {
+      if (state.lockWorld) return;
+      const region = state.selectedRegion;
+      if (!region) return setEvent("No Region Selected", "Select an adjacent unowned region on the map first.");
+      if (state.owned.has(region)) return setEvent("Already Controlled", "You already control that region.");
+      if (!getAttackableRegions().includes(region)) return setEvent("Region Not Reachable", "You can only attack regions adjacent to land you already control.");
+      if (state.xp < 100) return setEvent("Not Enough XP", "You need 100 XP to attack a region.");
+
+      state.xp -= 100;
+      state.lockWorld = true;
+      state.attackInProgress = true;
+      updateHUD();
+
+      const challengeType = choice(["trivia", "reaction", "memory", "precision"]);
+      if (challengeType === "trivia") startTriviaChallenge(region);
+      if (challengeType === "reaction") startReactionChallenge(region);
+      if (challengeType === "memory") startMemoryChallenge(region);
+      if (challengeType === "precision") startPrecisionChallenge(region);
+    }
+
+    function winAttack(region) {
+      state.owned.add(region);
+      state.lockWorld = false;
+      state.attackInProgress = false;
+      closeModal();
+      updateHUD();
+      setEvent("Region Conquered", `You successfully captured ${region}. Keep building XP and push into neighboring lands.`);
+      checkWinCondition();
+    }
+
+    function failAttack(region) {
+      state.lockWorld = false;
+      state.attackInProgress = false;
+      closeModal();
+      updateHUD();
+      setEvent("Attack Failed", `Your assault on ${region} failed. The 100 XP was spent, and the region remains unconquered.`);
+    }
+
+    function startTriviaChallenge(region) {
+      const pool = shuffle(triviaByRegion[region] || triviaByRegion["Caucasus"]).slice(0, 3);
+      let index = 0;
+      let correct = 0;
+      let totalTime = 15;
+      openModal(`Attack: ${region} · Trivia Trial`, `<div class="sub">Answer 3 questions. You need at least 2 correct within 15 seconds total.</div><div id="triviaTimer" class="badge">Time: 15</div><div id="triviaWrap"></div>`);
+
+      const wrap = document.getElementById("triviaWrap");
+      const timerEl = document.getElementById("triviaTimer");
+      const interval = setInterval(() => {
+        totalTime--;
+        timerEl.textContent = `Time: ${totalTime}`;
+        if (totalTime <= 0) {
+          clearInterval(interval);
+          failAttack(region);
+        }
+      }, 1000);
+
+      state.challengeCleanup = () => clearInterval(interval);
+
+      function renderQuestion() {
+        if (index >= pool.length) {
+          clearInterval(interval);
+          correct >= 2 ? winAttack(region) : failAttack(region);
+          return;
+        }
+        const item = pool[index];
+        wrap.innerHTML = `<div class="badge">Question ${index + 1} / 3</div><div style="font-size:1.15rem;font-weight:800;margin:10px 0 12px;">${item.q}</div><div class="challenge-grid"></div>`;
+        const grid = wrap.querySelector(".challenge-grid");
+        item.options.forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.className = "btn choice-btn";
+          b.textContent = opt;
+          b.onclick = () => {
+            if (i === item.a) correct++;
+            index++;
+            renderQuestion();
+          };
+          grid.appendChild(b);
+        });
+      }
+
+      renderQuestion();
+      addModalButton("Retreat", "btn-red", () => {
+        clearInterval(interval);
+        failAttack(region);
+      });
+    }
+
+    function startReactionChallenge(region) {
+      let hits = 0;
+      let timeLeft = 10;
+      openModal(`Attack: ${region} · Reaction Trial`, `<div class="sub">Hit 10 targets in 10 seconds.</div><div id="reactionTimer" class="badge">Time: 10</div><div id="reactionHits" class="badge">Hits: 0 / 10</div><div id="reactionArea" class="reaction-area"></div>`);
+      const area = document.getElementById("reactionArea");
+      const tEl = document.getElementById("reactionTimer");
+      const hEl = document.getElementById("reactionHits");
+      let targetInterval;
+      let countdown;
+
+      function spawnTarget() {
+        if (!overlay.classList.contains("show")) return;
+        const t = document.createElement("div");
+        t.className = "target";
+        t.style.left = rand(10, area.clientWidth - 54) + "px";
+        t.style.top = rand(10, area.clientHeight - 54) + "px";
+        t.onclick = () => {
+          hits++;
+          hEl.textContent = `Hits: ${hits} / 10`;
+          t.remove();
+          if (hits >= 10) {
+            cleanup();
+            winAttack(region);
+          }
+        };
+        area.appendChild(t);
+        setTimeout(() => t.remove(), 800);
+      }
+
+      function cleanup() {
+        clearInterval(targetInterval);
+        clearInterval(countdown);
+      }
+      state.challengeCleanup = cleanup;
+
+      targetInterval = setInterval(spawnTarget, 450);
+      countdown = setInterval(() => {
+        timeLeft--;
+        tEl.textContent = `Time: ${timeLeft}`;
+        if (timeLeft <= 0) {
+          cleanup();
+          hits >= 10 ? winAttack(region) : failAttack(region);
+        }
+      }, 1000);
+
+      addModalButton("Retreat", "btn-red", () => {
+        cleanup();
+        failAttack(region);
+      });
+    }
+
+    function startMemoryChallenge(region) {
+      const symbols = ["A", "B", "C", "D"];
+      const sequence = Array.from({ length: 5 }, () => choice(symbols));
+      let user = [];
+      openModal(`Attack: ${region} · Pattern Trial`, `<div class="sub">Memorize the sequence, then repeat it exactly.</div><div id="memoryStatus" class="badge">Memorize...</div><div id="memorySeq" class="sequence-box"></div><div id="memoryInput" class="sequence-box"></div>`);
+      const seqBox = document.getElementById("memorySeq");
+      const inputBox = document.getElementById("memoryInput");
+      const status = document.getElementById("memoryStatus");
+
+      sequence.forEach(s => {
+        const tile = document.createElement("div");
+        tile.className = "seq-tile";
+        tile.textContent = s;
+        seqBox.appendChild(tile);
+      });
+
+      let flashIndex = 0;
+      const tiles = [...seqBox.children];
+      const flash = setInterval(() => {
+        tiles.forEach(t => t.classList.remove("active"));
+        if (flashIndex > 0 && flashIndex <= tiles.length) {
+          tiles[flashIndex - 1].classList.remove("active");
+        }
+        if (flashIndex < tiles.length) {
+          tiles[flashIndex].classList.add("active");
+          flashIndex++;
+        } else {
+          clearInterval(flash);
+          setTimeout(() => {
+            seqBox.innerHTML = "";
+            status.textContent = "Repeat the sequence";
+            symbols.forEach(sym => {
+              const btn = document.createElement("button");
+              btn.className = "seq-tile btn";
+              btn.textContent = sym;
+              btn.onclick = () => {
+                user.push(sym);
+                const u = document.createElement("div");
+                u.className = "seq-tile";
+                u.textContent = sym;
+                inputBox.appendChild(u);
+                const idx = user.length - 1;
+                if (user[idx] !== sequence[idx]) {
+                  failAttack(region);
+                  return;
+                }
+                if (user.length === sequence.length) winAttack(region);
+              };
+              modalActions.appendChild(btn);
+            });
+          }, 700);
+        }
+      }, 650);
+
+      state.challengeCleanup = () => clearInterval(flash);
+      addModalButton("Retreat", "btn-red", () => failAttack(region));
+    }
+
+    function startPrecisionChallenge(region) {
+      let wins = 0;
+      let pos = 0;
+      let dir = 1;
+      openModal(`Attack: ${region} · Precision Trial`, `<div class="sub">Stop the marker inside the gold zone. Get 3 successes.</div><div id="precisionWins" class="badge">Successes: 0 / 3</div><div class="meter-wrap"><div class="meter" id="meter"><div class="meter-zone"></div><div class="meter-marker" id="marker"></div></div></div>`);
+      const meter = document.getElementById("meter");
+      const marker = document.getElementById("marker");
+      const winsEl = document.getElementById("precisionWins");
+      const meterWidth = () => meter.clientWidth - 10;
+
+      const anim = setInterval(() => {
+        pos += dir * 7;
+        if (pos <= 0 || pos >= meterWidth()) dir *= -1;
+        marker.style.left = pos + "px";
+      }, 16);
+
+      state.challengeCleanup = () => clearInterval(anim);
+
+      function attempt() {
+        const percent = (pos / Math.max(1, meterWidth())) * 100;
+        const inZone = percent >= 42 && percent <= 58;
+        if (inZone) {
+          wins++;
+          winsEl.textContent = `Successes: ${wins} / 3`;
+          if (wins >= 3) {
+            clearInterval(anim);
+            winAttack(region);
+          }
+        } else {
+          clearInterval(anim);
+          failAttack(region);
+        }
+      }
+
+      addModalButton("Strike", "btn-green", attempt);
+      addModalButton("Retreat", "btn-red", () => {
+        clearInterval(anim);
+        failAttack(region);
+      });
+    }
+
+    function startDefense() {
+      if (!state.underAttackRegion) return setEvent("No Active Attack", "No enemy attack is currently underway.");
+      if (state.lockWorld) return;
+      if (state.xp < 50) {
+        loseRegion(state.underAttackRegion, "You lacked the 50 XP needed to mount a defense.");
+        return;
+      }
+      state.xp -= 50;
+      state.lockWorld = true;
+      updateHUD();
+      startDefenseMathSequence(state.underAttackRegion);
+    }
+
+    function startDefenseMathSequence(region) {
+      let round = 1;
+      let current = generateMathQuestion();
+      let timeLeft = 10;
+      openModal(`Defense: ${region}`, `<div class="sub">Solve 3 math questions correctly. Each must be answered within 10 seconds.</div>
+        <div id="defRound" class="badge">Question 1 / 3</div>
+        <div id="defTimer" class="badge">Time: 10</div>
+        <div style="font-size:2rem;font-weight:900;margin:18px 0;color:#fff0bd;" id="defQuestion">${current.text}</div>
+        <form id="defForm" style="display:flex;gap:8px;">
+          <input id="defInput" type="number" inputmode="numeric" placeholder="Answer" style="flex:1;padding:12px;border-radius:8px;border:3px solid #b9a781;background:#f7f1df;" />
+          <button class="btn btn-gold" type="submit">Submit</button>
+        </form>
+      `);
+      const defForm = document.getElementById("defForm");
+      const timerEl = document.getElementById("defTimer");
+      const roundEl = document.getElementById("defRound");
+      const qEl = document.getElementById("defQuestion");
+      const input = document.getElementById("defInput");
+      input.focus();
+
+      const countdown = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Time: ${timeLeft}`;
+        if (timeLeft <= 0) {
+          clearInterval(countdown);
+          failDefense(region);
+        }
+      }, 1000);
+      state.challengeCleanup = () => clearInterval(countdown);
+
+      defForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = Number(input.value);
+        if (val !== current.answer) {
+          clearInterval(countdown);
+          failDefense(region);
+          return;
+        }
+        if (round === 3) {
+          clearInterval(countdown);
+          succeedDefense(region);
+          return;
+        }
+        round++;
+        current = generateMathQuestion();
+        timeLeft = 10;
+        roundEl.textContent = `Question ${round} / 3`;
+        timerEl.textContent = `Time: ${timeLeft}`;
+        qEl.textContent = current.text;
+        input.value = "";
+      });
+
+      addModalButton("Abandon Defense", "btn-red", () => {
+        clearInterval(countdown);
+        failDefense(region);
+      });
+    }
+
+    function succeedDefense(region) {
+      state.lockWorld = false;
+      state.underAttackRegion = null;
+      closeModal();
+      updateHUD();
+      setEvent("Defense Successful", `You held ${region}. The enemy retreated.`);
+      scheduleEnemyAttack();
+    }
+
+    function failDefense(region) {
+      state.lockWorld = false;
+      closeModal();
+      loseRegion(region, `Your defense of ${region} failed.`);
+    }
+
+    function loseRegion(region, reason) {
+      state.owned.delete(region);
+      state.underAttackRegion = null;
+      updateHUD();
+      setEvent("Region Lost", `${reason} ${region} has fallen.`);
+      checkLoseCondition();
+      if (state.owned.size > 0) scheduleEnemyAttack();
+    }
+
+    function scheduleEnemyAttack() {
+      clearTimeout(state.enemyAttackTimeout);
+      if (state.owned.size === 0) return;
+      const delay = rand(20000, 40000);
+      state.enemyAttackTimeout = setTimeout(() => {
+        if (state.lockWorld || state.attackInProgress) {
+          scheduleEnemyAttack();
+          return;
+        }
+        const vulnerable = [...state.owned].filter(r => r !== "Caucasus" || state.owned.size === 1);
+        const target = choice(vulnerable);
+        state.underAttackRegion = target;
+        setEvent(
+          "Enemy Attack",
+          `${target} is under attack. Spend 50 XP to defend it. You must solve 3 math questions correctly, each within 10 seconds.`,
+          [
+            { label: "Defend Now", className: "btn-blue", onClick: startDefense },
+            { label: "Accept Loss", className: "btn-red", onClick: () => loseRegion(target, `You chose not to defend ${target}.`) }
+          ]
+        );
+      }, delay);
+    }
+
+    function checkWinCondition() {
+      if (state.owned.size === Object.keys(regions).length) {
+        clearTimeout(state.enemyAttackTimeout);
+        openModal("Victory", `<div style="font-size:1.1rem;line-height:1.5;">You conquered all of Eurasia. Armenia's army now controls every region on the map.</div>`);
+        modalActions.innerHTML = "";
+        addModalButton("Play Again", "btn-gold", () => location.reload());
+      }
+    }
+
+    function checkLoseCondition() {
+      if (state.owned.size === 0) {
+        clearTimeout(state.enemyAttackTimeout);
+        openModal("Defeat", `<div style="font-size:1.1rem;line-height:1.5;">You lost all territory. The campaign has ended.</div>`);
+        modalActions.innerHTML = "";
+        addModalButton("Restart", "btn-gold", () => location.reload());
+      }
+    }
+
+    Object.keys(regions).forEach(region => {
+      const el = document.getElementById(region);
+      el.addEventListener("click", () => {
+        state.selectedRegion = region;
+        updateSelectedRegionInfo();
+      });
+    });
+
+    $("attackBtn").addEventListener("click", attemptAttack);
+    $("defendBtn").addEventListener("click", startDefense);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay && !state.lockWorld) closeModal();
+    });
+
+    function init() {
+      updateHUD();
+      startMathLoop();
+      scheduleEnemyAttack();
+      setEvent(
+        "Campaign Orders",
+        "You begin in the Caucasus. Attack adjacent regions with 100 XP. Defend threatened regions with 50 XP. Math in the top-left continuously generates XP if solved before the 10-second timer expires."
+      );
+    }
+
+    init();
+  </script>
+</body>
+</html>
